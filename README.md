@@ -47,16 +47,19 @@ Dependencies can be installed using pip
  * vedo visualization using vtk
  * (https://github.com/pyamg/pyamg)[pyamg] library of Algebraic Multigrid (AMG) solvers with a Python interface
  * exudyn - A flexible multibody dynamics systems simulation code with Python and C++
- ** integration using https://exudyn.readthedocs.io/en/latest/docs/generated/items/ObjectANCFBeam.html
- ** import exudyn as exu  
+   * integration using https://exudyn.readthedocs.io/en/latest/docs/generated/items/ObjectANCFBeam.html
+   * import exudyn as exu  
  * tqdm - is a Python library that provides a fast, extensible progress bar for loops and other iterable objects
  * pyfltk - fltk python bindings
    * not currently used, gmsh.fltk can be used although it blocks spyder console 
- * mpi4py - message passing library for petsc which does not work with windows
+ * mpi4py - message passing library for petsc
+   * does not work in windows
  * petsc4py slepc4py - python interfaces for petsc
- ** does not work 
- * pytest spyder-unittest - helps running scikit-fem tests with debugger, as noted in https://docs.spyder-ide.org/current/plugins/unittest.html this combination is not working currently
- * taichi-forge - taichi version which support current components https://pypi.org/project/taichi-forge/, does not work so taichi postponed
+   * does not work in windows but commonly used for large models 
+ * pytest spyder-unittest - helps running scikit-fem tests with debugger
+   *  as noted in https://docs.spyder-ide.org/current/plugins/unittest.html this combination is not working currently
+ * taichi-forge - taichi version which support current components https://pypi.org/project/taichi-forge/
+   * does not work so taichi postponed
 
 Typical command needed after update of python is (uv in front if it is used)
 ```
