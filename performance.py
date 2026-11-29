@@ -42,8 +42,10 @@ for k in itertools.chain((10,),range(10, 23, 3)):
     u=sf.solve(ns.AII, ns.bI, ns.xD, ns.I)
     ns.t.append(time.perf_counter())
     ns.ua.append(u)
+    ns.residuals=[]
     u,ns.ml=cc.amg_solve(ns.AII, ns.bI, ns.xD, ns.I,
                      return_solver=True,
+                     residuals=ns.residuals,
                      verb=False)
     ma.append(ns)
     ns.t.append(time.perf_counter())
