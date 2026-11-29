@@ -46,6 +46,8 @@ Dependencies can be installed using pip
  * [pyvistaqt](https://github.com/pyvista/pyvistaqt) [pyside6](https://doc.qt.io/qtforpython-6) - requires(uses) [pyvista](https://docs.pyvista.org) and qtpy
  * vedo visualization using vtk
  * (https://github.com/pyamg/pyamg)[pyamg] library of Algebraic Multigrid (AMG) solvers with a Python interface
+ * exudyn - A flexible multibody dynamics systems simulation code with Python and C++
+ ** integration using https://exudyn.readthedocs.io/en/latest/docs/generated/items/ObjectANCFBeam.html 
  * tqdm - is a Python library that provides a fast, extensible progress bar for loops and other iterable objects
  * pyfltk - fltk python bindings
    * not currently used, gmsh.fltk can be used although it blocks spyder console 
@@ -57,7 +59,7 @@ Dependencies can be installed using pip
 
 Typical command needed after update of python is (uv in front if it is used)
 ```
-uv pip install spyder-kernels==3.1.* scikit-fem[all] pyvistaqt pyside6 gmsh vedo tqdm pyamg
+uv pip install spyder-kernels==3.1.* scikit-fem[all] pyvistaqt pyside6 gmsh vedo tqdm pyamg exudyn
 ```
 
 # Getting  examples
