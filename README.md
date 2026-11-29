@@ -48,7 +48,11 @@ Dependencies can be installed using pip
  * (https://github.com/pyamg/pyamg)[pyamg] library of Algebraic Multigrid (AMG) solvers with a Python interface
  * exudyn - A flexible multibody dynamics systems simulation code with Python and C++
    * integration using https://exudyn.readthedocs.io/en/latest/docs/generated/items/ObjectANCFBeam.html
-   * import exudyn as exu  
+   * import exudyn as exu
+   * clone only current master branch, 50 MB instead on 1230 for full clone
+   ```
+   git clone --depth 1 --branch master --single-branch https://github.com/jgerstmayr/EXUDYN.git
+   ```
  * tqdm - is a Python library that provides a fast, extensible progress bar for loops and other iterable objects
  * pyfltk - fltk python bindings
    * not currently used, gmsh.fltk can be used although it blocks spyder console 
