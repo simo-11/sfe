@@ -47,7 +47,8 @@ Dependencies can be installed using pip
  * vedo visualization using vtk
  * (https://github.com/pyamg/pyamg)[pyamg] library of Algebraic Multigrid (AMG) solvers with a Python interface
  * exudyn - A flexible multibody dynamics systems simulation code with Python and C++
- ** integration using https://exudyn.readthedocs.io/en/latest/docs/generated/items/ObjectANCFBeam.html 
+ ** integration using https://exudyn.readthedocs.io/en/latest/docs/generated/items/ObjectANCFBeam.html
+ ** import exudyn as exu  
  * tqdm - is a Python library that provides a fast, extensible progress bar for loops and other iterable objects
  * pyfltk - fltk python bindings
    * not currently used, gmsh.fltk can be used although it blocks spyder console 
