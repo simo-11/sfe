@@ -83,6 +83,9 @@ PS C:\Users\simon\sfe> C:\ProgramData\spyder-6\envs\spyder-runtime\Scripts\spyde
 
 # Examples
 
+## cc.py - common code
+Common code and all classes to allow definition updates within same interpreter.
+
 ## warping.py
 Running file imports needed modules and defines a few functions that are described below
  * test_circle calculates section properties for unit circle using selected elements, meshes and count of refinements. Warping constant gamma should be close to zero and area near pi.
@@ -91,6 +94,10 @@ Running file imports needed modules and defines a few functions that are describ
 * test_elements uses gmsh and meshio for CIRCLE, RECTANGLE, U and RHS. U and RHS are modelled using rounded corners.
    * results can be compared with e.g. https://rakenteidenmekaniikka.journal.fi/article/view/163217 
 * test_circle_areas points out that the mesh defines integration limits and element type does not affect the calculation of area.
+
+## exue.py exudyn related code
+
+ * test_static_torsion
 
 ## vtkQuadraticTriangle.py
 Test of smoothing by tessellation. For pyvista.tessellation i.e.
