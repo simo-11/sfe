@@ -51,7 +51,7 @@ ucs=cc.test_elements()
 """
 #%% test profile.rhs
 """
-rhs0 = Profile.rhs(b=0.15, h=0.15, t=0.008, ri=0.008,n_arc=4, draw=True)
+rhs0 = cc.Profile.rhs(b=0.15, h=0.15, t=0.008, ri=0.008,n_arc=4, draw=True)
 """
 #%% test u
 #%% test init circle

@@ -16,12 +16,11 @@ import exudyn.itemInterface as exui
 def test_static_torsion():
     sc=exu.SystemContainer()
     mbs=sc.AddSystem()
-    L = 2; nElements = 4; M = 21.2
-    G=80e9;J=4.15e-9
-    section = exu.BeamSection()
-    section.stiffnessMatrix = np.diag(
-        [1e5, 1e4, 1e4, G*J, 100, 100]) #EA, GA_y, GA_z, GJ, EI_y, EI_z
-    section.massPerLength = 1
+    L = 2
+    nElements = 4
+    M=21.2
+    profile=cc.Profile.rhs(0.2,0.1,0.008)
+    section = profile.get_exu_section()
     section.inertia = 0.01*np.eye(3)
     nGround = mbs.AddNode(exui.NodePointGround(referenceCoordinates=[0,0,0]))
     mGround = mbs.AddMarker(exui.MarkerNodeCoordinate
@@ -47,7 +46,7 @@ def test_static_torsion():
     mbs.SolveStatic()
     # expected about 0.1
     print(f'{mbs.GetNodeOutput(n1,
-                          exu.OutputVariableType.Rotation)[0]:.23}')
+                          exu.OutputVariableType.Rotation)[0]:.3}')
 """
 test_static_torsion()
 """

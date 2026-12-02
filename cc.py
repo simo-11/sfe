@@ -274,7 +274,9 @@ class ElementLineP3(sf.ElementH1):
 
 
 class Profile:
-    """Mesh generator for RHS and U profiles."""
+    """Mesh generator for profiles."""
+    def __init__(self,model: Model):
+        self.model=model
 
     @staticmethod
     def arc(cx, cy, r, a0, a1, n):
@@ -311,6 +313,16 @@ class Profile:
         else:
             pts=np.hstack((s1,s2,s3,s4))
         return pts
+
+    def get_exu_section(material_name:str='steel'
+                        ) -> exu.exudynCPP.BeamSection:
+        section=exu.BeamSection()
+        G=80e9;J=4.15e-9
+        section.stiffnessMatrix = np.diag(
+            [1e5, 1e4, 1e4, G*J, 100, 100]) #EA, GA_y, GA_z, GJ, EI_y, EI_z
+        section.massPerLength = 1
+        section.inertia = 0.01*np.eye(3)
+        return section
 
     @classmethod
     def rhs(cls, h, b, t,
@@ -1785,3 +1797,24 @@ def amg_solve(A,b,x,I,**kwargs):
     y = x.copy()
     y[I],ml=pyamg.solve(A,b,**kwargs)
     return y,ml
+
+def add_material(mbs: exu.exudynCPP.MainSystem,
+                 name: str
+                 ) -> exu.exudynCPP.MaterialIndex:
+    try:
+        mi=mbs.GetMaterial(name)
+        return mi
+    except IndexError:
+        pass
+    match name:
+        case "steel":
+            return mbs.AddMaterial(
+                {'materialType': 'SolidBasic',
+                 'name': name,
+                 'density': 7850,
+              'youngsModulus': 2.1e11,
+              'poissonsRatio': 0.3,
+              'damping':
+                  {'lawType': 'DampingRayleigh', 'alpha': 0, 'beta': 1e-4}})
+        case _:
+            raise ValueError(f"Unknown material: {name}")
