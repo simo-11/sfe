@@ -19,8 +19,8 @@ def test_static_torsion():
     L = 2
     nElements = 4
     M=21.2
-    profile=cc.Profile.rhs(0.2,0.1,0.008)
-    section = profile.get_exu_section()
+    profile=cc.RhsProfile(0.2,0.1,0.008)
+    section = profile.get_exu_section(mbs)
     section.inertia = 0.01*np.eye(3)
     nGround = mbs.AddNode(exui.NodePointGround(referenceCoordinates=[0,0,0]))
     mGround = mbs.AddMarker(exui.MarkerNodeCoordinate

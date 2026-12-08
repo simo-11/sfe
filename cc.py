@@ -277,6 +277,36 @@ class Profile:
     """Mesh generator for profiles."""
     def __init__(self,model: Model):
         self.model=model
+        self.uc=types.SimpleNamespace()
+
+    def get_exu_section(self
+                        ,mbs: exu.exudynCPP.MainSystem
+                        ,material_name:str='steel'
+                        ) -> exu.exudynCPP.BeamSection:
+        material_number=get_material(mbs, material_name)
+        section=exu.BeamSection()
+        E=mbs.GetMaterialParameter(material_number,'youngsModulus')
+        nu=mbs.GetMaterialParameter(material_number,'poissonsRatio')
+        rho=mbs.GetMaterialParameter(material_number,'density')
+        G=E/(2*(1+nu))
+        sp=self.uc.sp
+        A=sp["area"]
+        ic=sp["ic"]
+        J=sp["j"]
+        section.stiffnessMatrix = np.diag(
+            [E*A, G*A, G*A, G*J, E*ic[0], E*ic[1]])
+        section.massPerLength = A*rho
+        section.inertia = 0.01*np.eye(3)#TODO
+        return section
+
+    def report(self):
+        report_sp(self.uc)
+
+    def qtplot(self,scale=-0.1):
+        vedo_plot_mesh(self.mesh,logging.DEBUG)
+        start_mp(ncols=1)
+        self.uc.mp=mp[0,0]
+        qtplot(self.uc,scale=scale)
 
     @staticmethod
     def arc(cx, cy, r, a0, a1, n):
@@ -314,21 +344,19 @@ class Profile:
             pts=np.hstack((s1,s2,s3,s4))
         return pts
 
-    def get_exu_section(material_name:str='steel'
-                        ) -> exu.exudynCPP.BeamSection:
-        section=exu.BeamSection()
-        G=80e9;J=4.15e-9
-        section.stiffnessMatrix = np.diag(
-            [1e5, 1e4, 1e4, G*J, 100, 100]) #EA, GA_y, GA_z, GJ, EI_y, EI_z
-        section.massPerLength = 1
-        section.inertia = 0.01*np.eye(3)
-        return section
-
-    @classmethod
-    def rhs(cls, h, b, t,
-            ri=0, n_arc=0, nx=1, ny=1,
-            element: sf.Element=sf.ElementTriP1,
-            draw=False):
+class RhsProfile(Profile):
+    def __init__(self,h, b, t,
+        ri=0, n_arc=0, nx=1, ny=1,
+        element: sf.Element=sf.ElementTriP1,
+        draw=False):
+        super.__init__(self,Model.RHS)
+        self.h=h
+        self.b=b
+        self.t=t
+        self.ri=ri
+        self.n_arc=n_arc
+        self.nx=nx
+        self.ny=ny
         """Rectangular hollow section mesh.
         Using higher order elements is under study.
         Creating mesh with higher order nodes is still fuzzy.
@@ -342,8 +370,8 @@ class Profile:
             ro=0
             ri=0
         # Outer and inner contours
-        outer = cls.rectangle_with_arcs(b, h, ro, n_arc, nx,ny)
-        inner = cls.rectangle_with_arcs(b - 2*t, h - 2*t,
+        outer = Profile.rectangle_with_arcs(b, h, ro, n_arc, nx,ny)
+        inner = Profile.rectangle_with_arcs(b - 2*t, h - 2*t,
                                         ri, n_arc, nx,ny)
         inner[0, :] += t
         inner[1, :] += t
@@ -392,27 +420,21 @@ class Profile:
                 raise TypeError(f"Non-supported element: {element!r}")
         facets = np.array(facets).T
         #mesh=mesh_class(pts, facets)
-        mesh=sf.MeshTri(pts,facets)
-        check_mesh(mesh)
+        self.mesh=sf.MeshTri(pts,facets)
+        check_mesh(self.mesh)
         match mesh_class:
             case sf.MeshTri:
                 pass
             case _:
-                mesh=mesh_class.from_mesh(mesh)
-        check_mesh(mesh)
-        uc=types.SimpleNamespace(elem=element())
+                self.mesh=mesh_class.from_mesh(self.mesh)
+        check_mesh(self.mesh)
+        uc=self.uc
+        uc.elem=element()
         uc.profile=f'RHS {h}x{b}x{t} ri={ri} n_arc={n_arc} nx={nx} ny={ny}'
         uc.model=Model.RHS
-        uc.basis=sf.Basis(mesh,uc.elem)
+        uc.basis=sf.Basis(self.mesh,uc.elem)
         fill_uc_defaults(uc)
         sp(uc)
-        report_sp(uc)
-        if draw:
-            vedo_plot_mesh(mesh,logging.DEBUG)
-            start_mp(ncols=1)
-            uc.mp=mp[0,0]
-            qtplot(uc,scale=-0.1)
-        return uc
 
 def gmsh_annulus(cx, cy, ri, ro, a0, a1,
                  mshFileName=None,
@@ -1155,10 +1177,10 @@ def grid_positions(nrows, ncols, w=800, h=600, x0=50, y0=50, dx=20, dy=20):
 
 def start_mp(nrows=1, ncols=2,**kwargs):
     global mp
-    start_mp=False
+    start_needed=False
     if not "mp" in globals():
-        start_mp=True
-    if start_mp:
+        start_needed=True
+    if start_needed:
         app = qtw.QApplication.instance()
         if app is None:
             app = qtw.QApplication([])
@@ -1798,7 +1820,7 @@ def amg_solve(A,b,x,I,**kwargs):
     y[I],ml=pyamg.solve(A,b,**kwargs)
     return y,ml
 
-def add_material(mbs: exu.exudynCPP.MainSystem,
+def get_material(mbs: exu.exudynCPP.MainSystem,
                  name: str
                  ) -> exu.exudynCPP.MaterialIndex:
     try:
