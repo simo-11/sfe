@@ -21,7 +21,7 @@ PS C:\> winget install -e --id astral-sh.uv
 ```
 C:\> uv python install 3.14.11
 github\scikit-fem [main ≡]> uv venv --clear --python 3.14.11
-Using CPython 3.14. 
+Using CPython 3.14.11 
 Creating virtual environment at: .venv
 Activate with: .venv\Scripts\activate
 github\scikit-fem [main ≡]> .venv\Scripts\activate
