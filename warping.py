@@ -36,7 +36,7 @@ TODO:
 For a ready and tested solution for section properties
 see https://sectionproperties.readthedocs.io/
 """
-import copy
+import copy#noqa
 import logging
 import types
 
