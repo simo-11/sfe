@@ -67,8 +67,9 @@ Dependencies can be installed using pip
 
 Typical command needed after update of python is (uv in front if it is used)
 ```
-uv pip install spyder-kernels==3.1.* scikit-fem[all] pyvistaqt pyside6 gmsh vedo tqdm pyamg exudyn
+uv pip install ruff spyder-kernels==3.1.* scikit-fem[all] pyvistaqt pyside6 gmsh vedo tqdm pyamg exudyn
 ```
+
 
 # Getting  examples
 
@@ -82,6 +83,16 @@ PS C:\Users\simon\sfe> C:\ProgramData\spyder-6\envs\spyder-runtime\Scripts\spyde
 ```
 
 # Examples
+
+## Ruff analysis and fixes
+```
+(scikit-fem) PS C:\Users\simon\github\sfe> uv run ruff check . --fix 
+```
+if needed
+```
+(scikit-fem) PS C:\Users\simon\github\sfe> uv run ruff check . --fix --unsafe-fixes
+```
+
 
 ## cc.py - common code
 Common code and all classes to allow definition updates within same interpreter.
