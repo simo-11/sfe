@@ -228,7 +228,7 @@ class ElementLineP3(sf.ElementH1):
     nodal_dofs = 1
     interior_dofs = 2
     maxdeg = 3
-    dofnames = ['u', 'u', 'u', 'u']
+    dofnames = ('u', 'u', 'u', 'u')
     doflocs = np.array([[0.],
                         [1.],
                         [1/3],
@@ -886,7 +886,6 @@ def tessellate(pv_mesh,max_n_subdivide=3, chord_error=None):
     return smooth_mesh
 
 def finalize_mesh(uc):
-    global gmsh_plot, do_list_entities
     # Mesh Configuration
     if isinstance(uc.elem.refdom,sf.refdom.RefQuad):
         gmsh.option.setNumber("Mesh.RecombineAll", 1)
@@ -1194,8 +1193,8 @@ def start_vp():
             vp.clear()
             vp.render()
             is_health=True
-        except Exception as e:
-            logging.debug(f"vp was not healthy {e}")
+        except Exception as e: # noqa: BLE001
+            logger.debug(f"vp was not healthy {e}")
     if not is_health:
         vp_mp = MultiViewport(nrows=1,ncols=1)
         vp_mp.setGeometry(100, 100, 600, 600)
@@ -1331,7 +1330,6 @@ scale={scale:.4G}, max warping={max_disp:.4G}
     uc.mp.render()
     return (scale)
 def wrapped_init(self, *args, **kwargs):
-    debugpy.breakpoint()
     return globals()['orig_init'](self, *args, **kwargs)
 def no_op(*args, **kwargs):
     pass
@@ -1556,7 +1554,6 @@ def test_elements(models=None,
         etypes = [sf.ElementTriP2]
     if models is None:
         models = list(Model)
-    global do_sp, do_qtplot, do_tsplot, gmsh_plot
     mp_global = globals().get("mp")
     if gmsh_plot:
         gmsh_slot=1
@@ -1590,6 +1587,7 @@ def test_elements(models=None,
                 ms=mesh_scale*mesh_sizes[row]
             fill_uc_defaults(uc)
             try:
+                qtplot_scale=-0.1
                 match model:
                     case Model.SQUARE:
                         qtplot_scale=-0.3
@@ -1666,16 +1664,12 @@ def test_elements(models=None,
                         print(f'Solution failed for {uc.name}')
                         continue
                     if do_qtplot:
-                        try:
-                            qtplot_scale
-                        except NameError:
-                            qtplot_scale=-0.1
                         qtplot(uc,scale=qtplot_scale)
                     print(f'{uc.name}: max_warping ='
                            f' {(uc.S.max()-uc.S.min())/2:.4G}')
                     if do_tsplot:
                         tsplot(uc)
-            except Exception:
+            except Exception:# noqa: BLE001
                 print(f'Exception for {uc}')
                 traceback.print_exc()
                 if hasattr(uc,'mp'):
