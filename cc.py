@@ -43,8 +43,8 @@ def reset_logging():
     root.setLevel(logging.NOTSET)
     for log_i in logging.Logger.manager.loggerDict.values():
         if isinstance(log_i, logging.Logger):
-            for h in logger.handlers[:]:
-                logger.removeHandler(h)
+            for h in log_i.handlers[:]:
+                log_i.removeHandler(h)
                 h.close()
             log_i.setLevel(logging.NOTSET)
 
@@ -105,7 +105,7 @@ LOGGING = {
     }
 }
 logging.config.dictConfig(LOGGING)
-logger = logging.getLogger("sfe")
+logger = logging.getLogger("sfe.cc")
 logger.info(f"Using python {sys.version.split()[0]}"
             f", numpy {np.__version__}"
             f", scipy {scipy.__version__}"

@@ -45,6 +45,7 @@ import skfem as sf
 
 import cc
 
+logger = logging.getLogger("sfe.warping")
 #%% test_elements
 """
 ucs=cc.test_elements()
