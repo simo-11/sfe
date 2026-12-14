@@ -1,14 +1,15 @@
-# -*- coding: utf-8 -*-
 """
 Created on Sun Feb 15 18:33:14 2026
 
 @author: simon
 """
-import numpy as np
-from scipy.integrate import solve_bvp
-import skfem as sf
-import matplotlib.pyplot as plt
 import types
+
+import matplotlib.pyplot as plt
+import numpy as np
+import skfem as sf
+from scipy.integrate import solve_bvp
+
 # %% Parameters
 E = 1e9
 nu = 0.3

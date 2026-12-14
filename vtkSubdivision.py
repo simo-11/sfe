@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Created on Thu Jul 30 15:35:55 2026
 
@@ -7,8 +6,11 @@ Created on Thu Jul 30 15:35:55 2026
 from vtkmodules.vtkFiltersModeling import vtkAdaptiveSubdivisionFilter
 from vtkmodules.vtkFiltersSources import vtkSphereSource
 from vtkmodules.vtkRenderingCore import (
-    vtkActor, vtkPolyDataMapper,
-    vtkRenderWindow, vtkRenderer, vtkRenderWindowInteractor
+    vtkActor,
+    vtkPolyDataMapper,
+    vtkRenderer,
+    vtkRenderWindow,
+    vtkRenderWindowInteractor,
 )
 
 # Lähde: nonlinear sphere (voi korvata omalla quadratic meshillä)

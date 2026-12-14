@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Created on Sat Apr  4 12:29:19 2026
 
@@ -7,16 +6,24 @@ Demonstrates effect of vtk tesselation parameters.
 @author: simon
 """
 
-import vtk
-import pyvistaqt
-import pyvista as pv
-from PyQt5.QtWidgets import (QCheckBox, QWidget, QVBoxLayout, QSlider,
-                             QDoubleSpinBox, QLabel, QDockWidget)
-from PyQt5.QtCore import Qt
-import numpy as np
 import datetime
 import math
 import sys
+
+import numpy as np
+import pyvista as pv
+import pyvistaqt
+import vtk
+from PyQt5.QtCore import Qt
+from PyQt5.QtWidgets import (
+    QCheckBox,
+    QDockWidget,
+    QDoubleSpinBox,
+    QLabel,
+    QSlider,
+    QVBoxLayout,
+    QWidget,
+)
 
 scaler=1
 chord_error=0.001
@@ -183,9 +190,8 @@ def build_meshes():
         dock.setMinimumSize(dock.minimumSizeHint())
         def on_dock_visibility(visible):
             global dock
-            if not visible:
-                if "dock" in globals():
-                    del(dock)
+            if not visible and "dock" in globals():
+                del(dock)
         dock.visibilityChanged.connect(on_dock_visibility)
         dock.setWidget(container)
         aw.addDockWidget(Qt.RightDockWidgetArea, dock)

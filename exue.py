@@ -1,17 +1,14 @@
-# -*- coding: utf-8 -*-
 """
 Created on Mon Nov 30 18:33:30 2026
 
 @author: simon
 """
-import time
-import types
-import cc
-import itertools
-import numpy as np
-import skfem as sf
 import exudyn as exu
 import exudyn.itemInterface as exui
+import numpy as np
+
+import cc
+
 
 def test_static_torsion():
     sc=exu.SystemContainer()

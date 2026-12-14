@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Created on Thu Feb 19 19:49:39 2026
 @author: Simo
@@ -38,12 +37,13 @@ For a ready and tested solution for section properties
 see https://sectionproperties.readthedocs.io/
 """
 import copy
+import logging
+import types
+
 import numpy as np
 import skfem as sf
-import types
-import logging
-import cc
 
+import cc
 
 #%% test_elements
 """
@@ -165,8 +165,8 @@ def get_mesh_data_for_circle(elem:sf.ElementTri,
                     t[7,:]=np.r_[rs1+1:rs2,rs2-1]
                     t[8,:]=np.r_[rs2+1:rs3,rs3-1]
                     t[9,:]=np.r_[rs5:rs5+n_elem]
-        case _: raise ValueError((f'Element {type(elem)}'
-                                 'not supported'))
+        case _: raise ValueError(f'Element {type(elem)}'
+                                 'not supported')
     return (doflocs,t)
 def test_manual_circle():
     write_json=True
@@ -290,9 +290,9 @@ def test_circle_areas():
                 del uc.name
             cc.qtplot(uc)
             epc=100*(area-exact)/exact
-            print((f"{uc.name}, nrefs={nrefs}, nnodes={uc.basis.N:2d}:"
+            print(f"{uc.name}, nrefs={nrefs}, nnodes={uc.basis.N:2d}:"
                    f" area={area:7.6g},"
-                   f" error={epc: 5.4g} %"))
+                   f" error={epc: 5.4g} %")
     return ucs
 """
 qcs=test_circle_areas()

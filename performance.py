@@ -4,12 +4,16 @@ This script is adapted from sckit-fem where it
 is used to generate the table in README.md.
 
 """
+import itertools
 import time
 import types
-import cc
-import itertools
+
 import numpy as np
 import skfem as sf
+
+import cc
+
+
 def pre(N=3):
     m = sf.MeshTet.init_tensor(*(3 * (np.linspace(0., 1., N),)))
     return m
@@ -53,7 +57,7 @@ for k in itertools.chain((10,),range(10, 23, 3)):
     for u in ns.ua:
         r = np.linalg.norm(ns.bI - ns.AII @ u[ns.I]) / np.linalg.norm(ns.bI)
         ns.r.append(r)
-    print((f'| {len(ns.b)} | {ns.t[1]-ns.t[0]:.5f} | {ns.t[2]-ns.t[1]:.5f} |'
+    print(f'| {len(ns.b)} | {ns.t[1]-ns.t[0]:.5f} | {ns.t[2]-ns.t[1]:.5f} |'
           f' {ns.t[3]-ns.t[2]:.5f} | {ns.r[0]:1.3G} |'
           f' {ns.t[4]-ns.t[3]:.5f} | {ns.r[1]:1.3G} |'
-          ))
+          )

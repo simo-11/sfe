@@ -1,41 +1,39 @@
-# -*- coding: utf-8 -*-
 """
 Created on Tue Oct 20 20:33:08 2026
 
 Common code as module so that reloading can take place
 @author: simon
 """
+import copy
+import dataclasses
+import enum
 import json
-import skfem.io.meshio as skio
-from skfem.models.poisson import laplace
-import matplotlib.pyplot as pyplot
+import logging
 import math
 import numbers
-import PySide6.QtWidgets as qtw
-import matplotlib.pyplot as plt
-import dataclasses
-import numpy as np
-import skfem as sf
-import typing
-import pyvistaqt
-import enum
-import types
-import logging
-import meshio
-import traceback
-import debugpy
-import gmsh
-import pyvista as pv
-import exudyn as exu
-import vtk
-import copy
-import vedo
-import pyamg
 import sys
+import traceback
+import types
+
+import exudyn as exu
+import gmsh
 import matplotlib
-import scipy
-import PySide6.QtCore
+import meshio
+import numpy as np
+import pyamg
 import PySide6
+import PySide6.QtCore
+import PySide6.QtWidgets as qtw
+import pyvista as pv
+import pyvistaqt
+import scipy
+import skfem as sf
+import skfem.io.meshio as skio
+import skfem.models.poisson as sfmp
+import vedo
+import vtk
+from matplotlib import pyplot
+
 
 def reset_logging():
     root = logging.getLogger()
@@ -43,12 +41,12 @@ def reset_logging():
         root.removeHandler(h)
         h.close()
     root.setLevel(logging.NOTSET)
-    for name, logger in logging.Logger.manager.loggerDict.items():
-        if isinstance(logger, logging.Logger):
+    for log_i in logging.Logger.manager.loggerDict.values():
+        if isinstance(log_i, logging.Logger):
             for h in logger.handlers[:]:
                 logger.removeHandler(h)
                 h.close()
-            logger.setLevel(logging.NOTSET)
+            log_i.setLevel(logging.NOTSET)
 
 reset_logging()
 
@@ -140,9 +138,9 @@ class Model(enum.Enum):
 
 @dataclasses.dataclass(repr=False)
 class MeshTri3(sf.MeshTri2):
-    elem: typing.Type[sf.Element] = sf.ElementTriP3
+    elem: type[sf.Element] = sf.ElementTriP3
     @classmethod
-    def init_circle(cls: typing.Type,
+    def init_circle(cls: type,
                     nrefs: int = 3,
                     smoothed: bool = False) -> 'MeshTri3':
         m = sf.MeshTri2.init_circle(nrefs=nrefs, smoothed=smoothed)
@@ -349,7 +347,7 @@ class RhsProfile(Profile):
         ri=0, n_arc=0, nx=1, ny=1,
         element: sf.Element=sf.ElementTriP1,
         draw=False):
-        super.__init__(self,Model.RHS)
+        super().__init__(self,Model.RHS)
         self.h=h
         self.b=b
         self.t=t
@@ -447,7 +445,7 @@ def gmsh_annulus(cx, cy, ri, ro, a0, a1,
     if gmsh.isInitialized()!=1:
         gmsh.initialize()
     gmsh.model.add("annulus_p3")
-    if not ri==0:
+    if ri != 0:
         # Inner arc endpoints
         x0i = cx + ri * math.cos(a0)
         y0i = cy + ri * math.sin(a0)
@@ -461,14 +459,14 @@ def gmsh_annulus(cx, cy, ri, ro, a0, a1,
     # Add points
     # Center point for circle arcs
     pc = gmsh.model.geo.addPoint(cx, cy, 0)
-    if not ri==0:
+    if ri != 0:
         pi0 = gmsh.model.geo.addPoint(x0i, y0i, 0)
         pi1 = gmsh.model.geo.addPoint(x1i, y1i, 0)
     po0 = gmsh.model.geo.addPoint(x0o, y0o, 0)
     po1 = gmsh.model.geo.addPoint(x1o, y1o, 0)
     # circular arcs
     arco = gmsh.model.geo.addCircleArc(po0, pc, po1)
-    if not ri==0:
+    if ri != 0:
         arci = gmsh.model.geo.addCircleArc(pi0, pc, pi1)
     # Radial edges
     if ri==0:
@@ -483,7 +481,7 @@ def gmsh_annulus(cx, cy, ri, ro, a0, a1,
     # Surface
     surf = gmsh.model.geo.addPlaneSurface([loop])
     gmsh.model.geo.synchronize()
-    if not ri==0:
+    if ri != 0:
         gmsh.model.mesh.setTransfiniteCurve(arci, 2)
     gmsh.model.mesh.setTransfiniteCurve(arco, 2)
     gmsh.model.mesh.setTransfiniteCurve(l1, 2)
@@ -526,7 +524,7 @@ def get_pts(mesh: sf.Mesh):
     return pts
 
 def get_facet_points(mesh: sf.Mesh,
-                     rloc: typing.Optional[float]=None):
+                     rloc: float | None=None):
     """
     Gets facet points suitable for e.g. facet labels
 
@@ -610,7 +608,7 @@ def probe_value_and_grad(uc, P):
         try:
             cells=ef([x],[y])
         except ValueError as e:
-            logger.warn(f'Got "{e}" for {X}')
+            logger.warning(f'Got "{e}" for {X}')
             continue
         k=cells[0]
         # local DOFs and their values
@@ -873,8 +871,7 @@ def min_cell_length(grid: pv.UnstructuredGrid) -> float:
             p0 = cpts[i]
             p1 = cpts[(i + 1) % n]
             d = np.linalg.norm(p1 - p0)
-            if d < min_len:
-                min_len = d
+            min_len = min(min_len, d)
     return float(min_len)
 
 def tessellate(pv_mesh,max_n_subdivide=3, chord_error=None):
@@ -1146,9 +1143,9 @@ def get_basis(uc, meshio_mesh):
     n_from_elem=uc.elem.doflocs.shape[0]
     n_from_basis=basis.dofs.element_dofs.shape[0]
     if n_from_elem != n_from_basis:
-        raise ValueError((f"Nodecount for elements mismatch"
+        raise ValueError(f"Nodecount for elements mismatch"
                          f"n_from_elem {n_from_elem} != "
-                         f"n_from_basis {n_from_basis}"))
+                         f"n_from_basis {n_from_basis}")
     return basis
 
 def tsplot(uc):
@@ -1226,7 +1223,7 @@ def mplot(mesh: sf.mesh.Mesh, **fields):
     for name, arr in fields.items():
         pv_mesh.point_data[name] = arr
     plotter = start_mp()[0,0]
-    plotter.add_mesh(pv_mesh, scalars=list(fields.keys())[0])
+    plotter.add_mesh(pv_mesh, scalars=next(iter(fields.keys())))
     plotter.show()
     return pv_mesh
 
@@ -1355,7 +1352,7 @@ def solve_warping(uc):
     if hasattr(mapping_src,'bndelem'):
         uc.t_basis.mesh.mapping().bndelem=mapping_src.bndelem
     # Stiffness matrix: ∫ grad(v)·grad(u) dA
-    A = sf.asm(laplace, uc.t_basis)
+    A = sf.asm(sfmp.laplace, uc.t_basis)
     # boundary condition
     def bc(v, w):
         x, y = w.x[0], w.x[1]
@@ -1551,10 +1548,14 @@ def refine_uc(src: types.SimpleNamespace,
     report_sp(uc)
     return uc
 
-def test_elements(models=list(Model),
-                  etypes=[sf.ElementTriP2],
+def test_elements(models=None,
+                  etypes=None,
                   mesh_sizes=None
                   ):
+    if etypes is None:
+        etypes = [sf.ElementTriP2]
+    if models is None:
+        models = list(Model)
     global do_sp, do_qtplot, do_tsplot, gmsh_plot
     mp_global = globals().get("mp")
     if gmsh_plot:
@@ -1563,11 +1564,10 @@ def test_elements(models=list(Model),
         gmsh_slot=0
     mesh_scale=1
     if not do_tsplot:
-        plt.close('all')
-    if not do_qtplot and not gmsh_plot:
-        if mp_global is not None:
-            mp_global.close()
-            mp_global=None
+        pyplot.close('all')
+    if not do_qtplot and not gmsh_plot and mp_global is not None:
+        mp_global.close()
+        mp_global=None
     r=gmsh_slot
     c=0
     for model in models:
@@ -1671,8 +1671,8 @@ def test_elements(models=list(Model),
                         except NameError:
                             qtplot_scale=-0.1
                         qtplot(uc,scale=qtplot_scale)
-                    print((f'{uc.name}: max_warping ='
-                           f' {(uc.S.max()-uc.S.min())/2:.4G}'))
+                    print(f'{uc.name}: max_warping ='
+                           f' {(uc.S.max()-uc.S.min())/2:.4G}')
                     if do_tsplot:
                         tsplot(uc)
             except Exception:

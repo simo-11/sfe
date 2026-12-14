@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Created on Wed Apr  1 18:40:50 2026
 
@@ -6,14 +5,15 @@ Created on Wed Apr  1 18:40:50 2026
 """
 
 import gmsh
+import matplotlib.pyplot as plt
 import meshio
 import numpy as np
-import skfem.io.meshio as skio
-import matplotlib.pyplot as plt
-import skfem as sf
-import pyvistaqt
 import pyvista as pv
+import pyvistaqt
+import skfem as sf
+import skfem.io.meshio as skio
 import vtk
+
 
 def gmsh_to_pyvista():
     """
@@ -208,7 +208,7 @@ def make_circle_mesh(r=1.0, lc=0.2, order=1,
     gmsh.model.mesh.generate(2)
     # --- Extract mesh ---
     nodes = gmsh.model.mesh.getNodes()[1].reshape(-1, 3)
-    elem_types, elem_tags, elem_node_tags = \
+    elem_types, _elem_tags, elem_node_tags = \
         gmsh.model.mesh.getElements(2, surf)
     if do_list_entities:
         list_entities()
