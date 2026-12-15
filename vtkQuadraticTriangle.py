@@ -13,6 +13,7 @@ import sys
 import numpy as np
 import pyvista as pv
 import pyvistaqt
+import tzlocal
 import vtk
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
@@ -100,7 +101,7 @@ class LogSlider(QWidget):
         build_meshes()
 
 def build_meshes():
-    global mpv,dock,scaler,add_wireframe
+    global mpv,dock
     pts = vtk.vtkPoints()
     pts.InsertNextPoint(0, 0, 0)
     pts.InsertNextPoint(2, 0, 0)
@@ -159,7 +160,8 @@ def build_meshes():
                  ,line_width=2)
     amp.add_mesh(pv_mesh, opacity=0.3, color="cyan")
     amp.add_points(pv_mesh.points, color="red", point_size=10)
-    now=datetime.datetime.now().strftime("%d.%m.%Y %H:%M:%S")
+    now=datetime.datetime.now(tzlocal.get_localzone()
+                              ).strftime("%d.%m.%Y %H:%M:%S")
     amp.app_window.statusBar().showMessage(
     f"""scaler={scaler:.3f}, chord_error={chord_error:.5G}
    tess_subdivisions={tess_subdivisions}

@@ -154,12 +154,8 @@ def list_entities():
         elif dim == 2:
             extra=get_surface_info(tag)
         # --- Volumes ---
-        elif dim == 3:
-            try:
-                vol = gmsh.model.getMeasure(3, [tag])
-                extra = f"volume={vol:.3f}"
-            except:
-                extra = ""
+        else:
+            extra = ""
 
         print(f"{dim:<4} {tag:<6} {etype:<20} {extra}")
 
