@@ -3,13 +3,13 @@ Created on Mon Nov 30 18:33:30 2026
 
 @author: simon
 """
-import exudyn as exu
+import exudyn as exu#noqa
 import exudyn.itemInterface as exui
 import numpy as np
 
 import cc
 
-
+cc.log_version(globals())
 def test_static_torsion():
     sc=exu.SystemContainer()
     mbs=sc.AddSystem()

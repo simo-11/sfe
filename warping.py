@@ -44,7 +44,7 @@ import numpy as np
 import skfem as sf
 
 import cc
-
+cc.log_version(globals())
 logger = logging.getLogger("sfe.warping")
 #%% test_elements
 """

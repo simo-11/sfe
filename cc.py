@@ -106,7 +106,9 @@ LOGGING = {
 }
 logging.config.dictConfig(LOGGING)
 logger = logging.getLogger("sfe.cc")
-logger.info(f"Using python {sys.version.split()[0]}"
+def log_version(dict=None):
+    if dict is None or not "version_logged" in dict:
+        logger.info(f"Using python {sys.version.split()[0]}"
             f", numpy {np.__version__}"
             f", scipy {scipy.__version__}"
             f", skfem {sf.__version__}"
@@ -120,6 +122,8 @@ logger.info(f"Using python {sys.version.split()[0]}"
             f", pyamg {pyamg.__version__}"
             f", exudyn {exu.__version__}"
             )
+    if not dict is None:
+        dict['version_logged']=True
 
 
 logger = logging.getLogger("sfe.cc")
