@@ -45,7 +45,7 @@ Dependencies can be installed using pip
  * gmsh - geometry and mesh definitions
  * [pyvistaqt](https://github.com/pyvista/pyvistaqt) [pyside6](https://doc.qt.io/qtforpython-6) - requires(uses) [pyvista](https://docs.pyvista.org) and qtpy
  * vedo visualization using vtk
- * (https://github.com/pyamg/pyamg)[pyamg] library of Algebraic Multigrid (AMG) solvers with a Python interface
+ * [pyamg](https://github.com/pyamg/pyamg) library of Algebraic Multigrid (AMG) solvers with a Python interface
  * exudyn - A flexible multibody dynamics systems simulation code with Python and C++
    * integration using https://exudyn.readthedocs.io/en/latest/docs/generated/items/ObjectANCFBeam.html
    * import exudyn as exu
