@@ -351,7 +351,7 @@ class RhsProfile(Profile):
         ri=0, n_arc=0, nx=1, ny=1,
         element: sf.Element=sf.ElementTriP1,
         draw=False):
-        super().__init__(self,Model.RHS)
+        super().__init__(Model.RHS)
         self.h=h
         self.b=b
         self.t=t
@@ -1817,11 +1817,9 @@ def amg_solve(A,b,x,I,**kwargs):
 def get_material(mbs: exu.exudynCPP.MainSystem,
                  name: str
                  ) -> exu.exudynCPP.MaterialIndex:
-    try:
-        mi=mbs.GetMaterial(name)
+    mi=mbs.GetMaterialNumber(name)
+    if mi.GetIndex()!=-1:
         return mi
-    except IndexError:
-        pass
     match name:
         case "steel":
             return mbs.AddMaterial(

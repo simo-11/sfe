@@ -5,25 +5,20 @@ Created on Mon Nov 30 18:33:30 2026
 """
 import exudyn as exu#noqa
 import exudyn.itemInterface as exui
-import numpy as np
+import numpy as np#noqa
 
 import cc
 
 cc.log_version(globals())
-def test_static_torsion():
+def test_static_torsion(profile:cc.Profile,
+                        M=21.2,L=2,nElements=1):
     sc=exu.SystemContainer()
     mbs=sc.AddSystem()
-    L = 2
-    nElements = 4
-    M=21.2
-    profile=cc.RhsProfile(0.2,0.1,0.008)
     section = profile.get_exu_section(mbs)
-    section.inertia = 0.01*np.eye(3)
     nGround = mbs.AddNode(exui.NodePointGround(referenceCoordinates=[0,0,0]))
     mGround = mbs.AddMarker(exui.MarkerNodeCoordinate
                             (nodeNumber=nGround, coordinate=0))
-    n0 = mbs.AddNode(exui.NodePointSlope23
-                     (referenceCoordinates=[0,0,0, 0,1,0, 0,0,1]))
+    n0 = mbs.AddNode(exui.NodePointSlope23())
     for i in range(9): #clamped: position and both slopes
         mbs.AddObject(exui.ObjectConnectorCoordinate(markerNumbers=[mGround,
                       mbs.AddMarker
@@ -41,9 +36,14 @@ def test_static_torsion():
                                 loadVector=[M,0,0]))
     mbs.Assemble()
     mbs.SolveStatic()
-    # expected about 0.1
-    print(f'{mbs.GetNodeOutput(n1,
-                          exu.OutputVariableType.Rotation)[0]:.3}')
+    k=section.stiffnessMatrix
+    expected=M/k[3,3]*L
+    print(f'Expected about {expected:.3} and got '
+        f'{mbs.GetNodeOutput(n1,
+                          exu.OutputVariableType.Rotation)[0]:.3}'
+          )
+    return mbs
 """
-test_static_torsion()
+profile=cc.RhsProfile(0.2,0.1,0.008)
+test_static_torsion(profile,L = 2,nElements = 4,M=21.2)
 """
