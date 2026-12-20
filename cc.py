@@ -140,6 +140,10 @@ class Model(enum.Enum):
     RHS=4
     CIRCLE=5
 
+class BeamType(enum.Enum):
+    ANCF=1
+    GE=2
+
 @dataclasses.dataclass(repr=False)
 class MeshTri3(sf.MeshTri2):
     elem: type[sf.Element] = sf.ElementTriP3
