@@ -95,10 +95,13 @@ def static_clamped(profile:cc.Profile
     r_rot=mbs.GetNodeOutput(n1,
                       exu.OutputVariableType.Rotation)
     expected_d=(f'[{F[0]*L/k[0,0]:10.3} '
-                f'{F[1]*L**3/k[4,4]+F[1]*L/k[2,2]:10.3} '
-                f'{F[2]*L**3/k[5,5]+F[2]*L/k[1,1]:10.3}]'
+                f'{F[1]*L**3/(3*k[5,5])+F[1]*L/k[1,1]:10.3} '
+                f'{F[2]*L**3/(3*k[4,4])+F[2]*L/k[2,2]:10.3}]'
                 )
-    expected_r=f'[{M[0]/k[3,3]*L:10.3}]'
+    expected_r=(f'[{M[0]/k[3,3]*L:10.3} '
+                f'{F[2]*L**2/(2*k[4,4]):10.3} '
+                f'{F[1]*L**2/(2*k[5,5]):10.3}]'
+                )
     mbs_d=np.array2string(r_dis,
                       formatter={"float_kind": lambda x: f"{x:10.3}"})
     mbs_r=np.array2string(r_rot,
