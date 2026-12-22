@@ -111,5 +111,5 @@ def static_clamped(profile:cc.Profile
     return mbs
 """
 profile=cc.RhsProfile(0.2,0.1,0.008)
-test_static_torsion(profile,L = 2,nElements = 4,M=21.2)
+r_t_a=static_clamped(profile,L = 2,n_elements = 4,M=(21.2,0,0))
 """

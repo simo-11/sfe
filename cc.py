@@ -302,7 +302,7 @@ class Profile:
         section.stiffnessMatrix = np.diag(
             [E*A, G*A, G*A, G*J, E*ic[0], E*ic[1]])
         section.massPerLength = A*rho
-        section.inertia = 0.01*np.eye(3)#TODO
+        section.inertia = rho*sp['inertia']
         return section
 
     def report(self):
@@ -1462,6 +1462,24 @@ def sp(uc):
     # optimise order as uc.A is sparse matrix
     sp["j"]=ixx+iyy-(uc.S@(uc.A@uc.S))
     sp["sc"]=[cx+scx,cy+scy]
+    inertia=np.zeros((3,3))
+    @sf.Functional
+    def i_0_0(w):
+       return w['x'][0]**2+w['x'][1]**2
+    inertia[0,0]=i_0_0.assemble(uc.t_basis)
+    @sf.Functional
+    def i_1_1(w):
+       return w['x'][1]**2
+    inertia[1,1]=i_1_1.assemble(uc.t_basis)
+    @sf.Functional
+    def i_1_2(w):
+       return -w['x'][0]*w['x'][1]
+    inertia[2,1]=inertia[1,2]=i_1_2.assemble(uc.t_basis)
+    @sf.Functional
+    def i_2_2(w):
+       return w['x'][0]**2
+    inertia[2,2]=i_2_2.assemble(uc.t_basis)
+    sp['inertia']=inertia
 
 def report_sp(uc):
     if not hasattr(uc,'sp'):
