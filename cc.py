@@ -464,73 +464,25 @@ class RhsProfile(Profile):
 
 class UProfile(Profile):
     def __init__(self,h, b, t,
-        ri=0, n_arc=0, nx=1, ny=1,
-        element: sf.Element=sf.ElementTriP1,
+        ri=None, ms=None,
+        element: sf.Element=sf.ElementTriP2,
         draw=False):
         super().__init__(Model.U)
         self.h=h
         self.b=b
         self.t=t
-        self.ri=ri
-        self.n_arc=n_arc
-        self.nx=nx
-        self.ny=ny
-        """U section mesh
-        """
-        if n_arc>0:
-            ro = ri + t
+        if ri is None:
+            self.ri=t
         else:
-            ro=0
-            ri=0
-        # Outer and inner contours
-        outer = Profile.u_with_arcs(b, h, ro, n_arc, nx,ny)
-        inner = Profile.u_with_arcs(b - t, h - 2*t,
-                                        ri, n_arc, nx,ny)
-        inner[0, :] += t
-        inner[1, :] += t
-        n1 = outer.shape[1]
-        facets = []
-        match element:
-            case sf.ElementTriP1:
-                pts = np.hstack((outer, inner))
-                mesh_class=sf.MeshTri
-                for i in range(n1-1):
-                    ipn1=i+n1
-                    r1=(i + 1)%n1
-                    facets.append([i, r1, ipn1])
-                    facets.append([r1, r1 + n1, ipn1])
-            case sf.ElementTriP2:
-                pts = np.hstack((outer, inner))
-                mesh_class=sf.MeshTri2
-                for i in range(n1-1):
-                    ipn1=i+n1
-                    r1=(i + 1)%n1
-                    facets.append([i, r1, ipn1])
-                    facets.append([r1, r1 + n1, ipn1])
-            case sf.ElementTriP3:
-                pts = np.hstack((outer, inner))
-                mesh_class=MeshTri3
-                for i in range(n1-1):
-                    ipn1=i+n1
-                    r1=(i + 1)%n1
-                    facets.append([i, r1, ipn1])
-                    facets.append([r1, r1 + n1, ipn1])
-            case _:
-                raise TypeError(f"Non-supported element: {element!r}")
-        facets = np.array(facets).T
-        self.mesh=sf.MeshTri(pts,facets)
-        check_mesh(self.mesh)
-        match mesh_class:
-            case sf.MeshTri:
-                pass
-            case _:
-                self.mesh=mesh_class.from_mesh(self.mesh)
-        check_mesh(self.mesh)
+            self.ri=ri
+        self.ms=ms
+        """U section mesh using gmsh
+        """
         uc=self.uc
         uc.elem=element()
-        uc.profile=f'U {h}x{b}x{t} ri={ri} n_arc={n_arc} nx={nx} ny={ny}'
+        uc.profile=f'U {h}x{b}x{t} ri={self.ri}'
         uc.model=Model.U
-        uc.basis=sf.Basis(self.mesh,uc.elem)
+        uc.basis=u_mesh(uc,h=h,b=b,t=t,ri=self.ri,ms=ms)
         fill_uc_defaults(uc)
         sp(uc)
 
@@ -1141,7 +1093,7 @@ def rhs_mesh(uc, h=0.1, b=0.05, t=0.004, ri=0.004, ms=None):
 def u_mesh(uc, h=0.1, b=0.05, t=0.004, ri=0.004, ms=None):
     """
     Generate a thin-walled U-section with inner corner radius.
-    Returns scikit-fem Mesh.
+    Returns scikit-fem basis.
     """
     if ms is None:
         m2=uc.elem.maxdeg*uc.elem.maxdeg
@@ -1214,27 +1166,29 @@ def get_basis(uc, meshio_mesh):
     Constructs a scikit-fem Basis from meshio,
     handling high order elements via isoparametric mapping.
     """
-    match uc.name:
-        case s if s.startswith('TriP3'):
- # Points from Gmsh (25 nodes)
-            # Full connectivity from Gmsh (10 columns)
-            cells = meshio_mesh.cells_dict["triangle10"]
-            pts = meshio_mesh.points[:, :2].T
-            mesh = sf.MeshTri2(pts, cells[:,:3].T)
-            mesh.mapping().bndelem=ElementLineP3()
-            mesh.remove_unused_nodes()
-            basis = sf.Basis(
-                mesh,
-                uc.elem
-            )
-            sf_cells=cells.T
-            #sf_cells[[7,8]]=sf_cells[[8,7]]
-            basis.dofs.element_dofs = sf_cells
-            unique_idx = np.unique(cells)
-            basis.doflocs = pts[:, unique_idx]
-        case _:
-            mesh = skio.from_meshio(meshio_mesh)
-            basis = sf.Basis(mesh, uc.elem)
+    basis=None
+    if hasattr(uc,'name'):
+        match uc.name:
+            case s if s.startswith('TriP3'):
+     # Points from Gmsh (25 nodes)
+                # Full connectivity from Gmsh (10 columns)
+                cells = meshio_mesh.cells_dict["triangle10"]
+                pts = meshio_mesh.points[:, :2].T
+                mesh = sf.MeshTri2(pts, cells[:,:3].T)
+                mesh.mapping().bndelem=ElementLineP3()
+                mesh.remove_unused_nodes()
+                basis = sf.Basis(
+                    mesh,
+                    uc.elem
+                )
+                sf_cells=cells.T
+                #sf_cells[[7,8]]=sf_cells[[8,7]]
+                basis.dofs.element_dofs = sf_cells
+                unique_idx = np.unique(cells)
+                basis.doflocs = pts[:, unique_idx]
+    if basis is None:
+        mesh = skio.from_meshio(meshio_mesh)
+        basis = sf.Basis(mesh, uc.elem)
     n_from_elem=uc.elem.doflocs.shape[0]
     n_from_basis=basis.dofs.element_dofs.shape[0]
     if n_from_elem != n_from_basis:
@@ -1533,14 +1487,15 @@ def sp(uc):
     solve_warping(uc)
     @sf.Functional
     def i_xw(w):
-       return w['uh']*w['x'][1]
+       return w['uh']*w['x'][0]
     xw=i_xw.assemble(uc.t_basis, uh=uc.t_basis.interpolate(uc.S))
     @sf.Functional
     def i_yw(w):
-       return w['uh']*w['x'][0]
+       return w['uh']*w['x'][1]
     yw=i_yw.assemble(uc.t_basis, uh=uc.t_basis.interpolate(uc.S))
-    scx = yw/iyy
-    scy = xw/ixx
+    cd=(ixx*iyy-ixy*ixy)
+    scx = (ixy*xw-iyy*yw)/cd
+    scy = (ixx*xw-ixy*yw)/cd
     @sf.Functional
     def i_w(w):
        return w['uh']
@@ -1553,7 +1508,7 @@ def sp(uc):
     sp["gamma"]=gamma
     # optimise order as uc.A is sparse matrix
     sp["j"]=ixx+iyy-(uc.S@(uc.A@uc.S))
-    sp["sc"]=[cx+scx,cy+scy]
+    sp["sc"]=[cx-scx,cy-scy]
     inertia=np.zeros((3,3))
     @sf.Functional
     def i_0_0(w):
