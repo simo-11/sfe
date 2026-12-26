@@ -353,20 +353,19 @@ class Profile:
     @staticmethod
     def u_with_arcs(b, h, r, n_arc, nx, ny):
         # Straight edges
-        xe=b-r
         ye=h-r
-        x0 = np.linspace(xe, r, nx, endpoint=False)
+        x0 = np.linspace(b, r, nx, endpoint=False)
         y0 = np.linspace(r, ye, ny, endpoint=False)
-        x1 = np.linspace(r, xe, nx+1, endpoint=True)
+        x1 = np.linspace(r, b, nx+1, endpoint=True)
         # Straight segments
         s1 = np.vstack((x0, np.zeros_like(x0)))
-        s2 = np.vstack((np.full_like(y0, b), y0))
+        s2 = np.vstack((np.full_like(y0, 0), y0))
         s3 = np.vstack((x1, np.full_like(x1, h)))
         # Concatenate CCW
         if n_arc>0:
             # Two arcs
-            a1 = Profile.arc(r, r, r, np.pi, 1.5*np.pi, n_arc)
-            a2 = Profile.arc(r, h - r, r, 0.5*np.pi, np.pi, n_arc)
+            a1 = Profile.arc(r, r, r, 1.5*np.pi, np.pi, n_arc)
+            a2 = Profile.arc(r, h - r, r, np.pi, 0.5*np.pi, n_arc)
             pts = np.hstack((s1, a1, s2, a2, s3))
         else:
             pts=np.hstack((s1,s2,s3))
