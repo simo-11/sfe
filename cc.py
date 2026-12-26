@@ -494,7 +494,7 @@ class UProfile(Profile):
             case sf.ElementTriP1:
                 pts = np.hstack((outer, inner))
                 mesh_class=sf.MeshTri
-                for i in range(n1):
+                for i in range(n1-1):
                     ipn1=i+n1
                     r1=(i + 1)%n1
                     facets.append([i, r1, ipn1])
@@ -502,7 +502,7 @@ class UProfile(Profile):
             case sf.ElementTriP2:
                 pts = np.hstack((outer, inner))
                 mesh_class=sf.MeshTri2
-                for i in range(n1):
+                for i in range(n1-1):
                     ipn1=i+n1
                     r1=(i + 1)%n1
                     facets.append([i, r1, ipn1])
@@ -510,25 +510,11 @@ class UProfile(Profile):
             case sf.ElementTriP3:
                 pts = np.hstack((outer, inner))
                 mesh_class=MeshTri3
-                for i in range(n1):
+                for i in range(n1-1):
                     ipn1=i+n1
                     r1=(i + 1)%n1
                     facets.append([i, r1, ipn1])
                     facets.append([r1, r1 + n1, ipn1])
-            case sf.ElementTriP8:
-                middle=(inner+outer)/2
-                n2=2*n1
-                pts = np.hstack((outer, inner, middle))
-                mesh_class=sf.MeshTri2
-                for i in range(0,n1,2):
-                    ipn1=i+n1
-                    ipn2=i+2*n1
-                    r1=(i + 2)%n1
-                    r2=n2+(i+2)%n1
-                    facets.append([i, r1, ipn1,
-                                   i+1, ipn2+1, ipn2])
-                    facets.append([r1, r1 + n1, ipn1,
-                                   r2, ipn1+1, ipn2+1])
             case _:
                 raise TypeError(f"Non-supported element: {element!r}")
         facets = np.array(facets).T
