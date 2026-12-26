@@ -350,6 +350,28 @@ class Profile:
             pts=np.hstack((s1,s2,s3,s4))
         return pts
 
+    @staticmethod
+    def u_with_arcs(b, h, r, n_arc, nx, ny):
+        # Straight edges
+        xe=b-r
+        ye=h-r
+        x0 = np.linspace(xe, r, nx, endpoint=False)
+        y0 = np.linspace(r, ye, ny, endpoint=False)
+        x1 = np.linspace(r, xe, nx+1, endpoint=True)
+        # Straight segments
+        s1 = np.vstack((x0, np.zeros_like(x0)))
+        s2 = np.vstack((np.full_like(y0, b), y0))
+        s3 = np.vstack((x1, np.full_like(x1, h)))
+        # Concatenate CCW
+        if n_arc>0:
+            # Two arcs
+            a1 = Profile.arc(r, r, r, np.pi, 1.5*np.pi, n_arc)
+            a2 = Profile.arc(r, h - r, r, 0.5*np.pi, np.pi, n_arc)
+            pts = np.hstack((s1, a1, s2, a2, s3))
+        else:
+            pts=np.hstack((s1,s2,s3))
+        return pts
+
 class RhsProfile(Profile):
     def __init__(self,h, b, t,
         ri=0, n_arc=0, nx=1, ny=1,
@@ -425,7 +447,6 @@ class RhsProfile(Profile):
             case _:
                 raise TypeError(f"Non-supported element: {element!r}")
         facets = np.array(facets).T
-        #mesh=mesh_class(pts, facets)
         self.mesh=sf.MeshTri(pts,facets)
         check_mesh(self.mesh)
         match mesh_class:
@@ -438,6 +459,92 @@ class RhsProfile(Profile):
         uc.elem=element()
         uc.profile=f'RHS {h}x{b}x{t} ri={ri} n_arc={n_arc} nx={nx} ny={ny}'
         uc.model=Model.RHS
+        uc.basis=sf.Basis(self.mesh,uc.elem)
+        fill_uc_defaults(uc)
+        sp(uc)
+
+class UProfile(Profile):
+    def __init__(self,h, b, t,
+        ri=0, n_arc=0, nx=1, ny=1,
+        element: sf.Element=sf.ElementTriP1,
+        draw=False):
+        super().__init__(Model.U)
+        self.h=h
+        self.b=b
+        self.t=t
+        self.ri=ri
+        self.n_arc=n_arc
+        self.nx=nx
+        self.ny=ny
+        """U section mesh
+        """
+        if n_arc>0:
+            ro = ri + t
+        else:
+            ro=0
+            ri=0
+        # Outer and inner contours
+        outer = Profile.u_with_arcs(b, h, ro, n_arc, nx,ny)
+        inner = Profile.u_with_arcs(b - t, h - 2*t,
+                                        ri, n_arc, nx,ny)
+        inner[0, :] += t
+        inner[1, :] += t
+        n1 = outer.shape[1]
+        facets = []
+        match element:
+            case sf.ElementTriP1:
+                pts = np.hstack((outer, inner))
+                mesh_class=sf.MeshTri
+                for i in range(n1):
+                    ipn1=i+n1
+                    r1=(i + 1)%n1
+                    facets.append([i, r1, ipn1])
+                    facets.append([r1, r1 + n1, ipn1])
+            case sf.ElementTriP2:
+                pts = np.hstack((outer, inner))
+                mesh_class=sf.MeshTri2
+                for i in range(n1):
+                    ipn1=i+n1
+                    r1=(i + 1)%n1
+                    facets.append([i, r1, ipn1])
+                    facets.append([r1, r1 + n1, ipn1])
+            case sf.ElementTriP3:
+                pts = np.hstack((outer, inner))
+                mesh_class=MeshTri3
+                for i in range(n1):
+                    ipn1=i+n1
+                    r1=(i + 1)%n1
+                    facets.append([i, r1, ipn1])
+                    facets.append([r1, r1 + n1, ipn1])
+            case sf.ElementTriP8:
+                middle=(inner+outer)/2
+                n2=2*n1
+                pts = np.hstack((outer, inner, middle))
+                mesh_class=sf.MeshTri2
+                for i in range(0,n1,2):
+                    ipn1=i+n1
+                    ipn2=i+2*n1
+                    r1=(i + 2)%n1
+                    r2=n2+(i+2)%n1
+                    facets.append([i, r1, ipn1,
+                                   i+1, ipn2+1, ipn2])
+                    facets.append([r1, r1 + n1, ipn1,
+                                   r2, ipn1+1, ipn2+1])
+            case _:
+                raise TypeError(f"Non-supported element: {element!r}")
+        facets = np.array(facets).T
+        self.mesh=sf.MeshTri(pts,facets)
+        check_mesh(self.mesh)
+        match mesh_class:
+            case sf.MeshTri:
+                pass
+            case _:
+                self.mesh=mesh_class.from_mesh(self.mesh)
+        check_mesh(self.mesh)
+        uc=self.uc
+        uc.elem=element()
+        uc.profile=f'U {h}x{b}x{t} ri={ri} n_arc={n_arc} nx={nx} ny={ny}'
+        uc.model=Model.U
         uc.basis=sf.Basis(self.mesh,uc.elem)
         fill_uc_defaults(uc)
         sp(uc)

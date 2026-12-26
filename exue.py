@@ -110,6 +110,8 @@ def static_clamped(profile:cc.Profile
     print(f'{beam_type:15} {mbs_d} {mbs_r}')
     return mbs
 """
-profile=cc.RhsProfile(0.2,0.1,0.008)
-r_t_a=static_clamped(profile,L = 2,n_elements = 4,M=(21.2,0,0))
+r_p=cc.RhsProfile(0.2,0.1,0.008)
+r_t_a=static_clamped(r_p,L = 2,n_elements = 4,M=(21.2,0,0))
+u_p=cc.UProfile(0.1,0.05,0.004)
+u_t_a=static_clamped(r_p,L = 2,n_elements = 4,M=(21.2,0,0))
 """
