@@ -41,6 +41,7 @@ def static_clamped(profile:cc.Profile
     sc=exu.SystemContainer()
     mbs=sc.AddSystem()
     section = profile.get_exu_section(mbs)
+    sectionGeometry = profile.get_exu_sectionGeometry()
     nGround = mbs.AddNode(exui.NodePointGround(referenceCoordinates=[0,0,0]))
     mGround = mbs.AddMarker(exui.MarkerNodeCoordinate
                             (nodeNumber=nGround, coordinate=0))
@@ -61,8 +62,9 @@ def static_clamped(profile:cc.Profile
                                   nodeNumber=nGround)),
                           mbs.AddMarker(exui.MarkerNodeRigid
                                         (nodeNumber=n0))])) #clamped
+    e_size=L/n_elements
     for k in range(n_elements):
-        rcx=L*(k+1)/n_elements
+        rcx=(k+1)*e_size
         n1_coordinates=(rcx,)+rc_base
         n1 = mbs.AddNode(node_type(
             referenceCoordinates=n1_coordinates))
@@ -74,14 +76,16 @@ def static_clamped(profile:cc.Profile
         else:
             node_numbers=[n0,n1]
         bn=mbs.AddObject(element_type(nodeNumbers=node_numbers,
-                                     length=L/n_elements, sectionData=section))
+                                     length=L/n_elements,
+                                     sectionData=section,
+                                     sectionGeometry=sectionGeometry))
         n0 = n1
     mBody = mbs.AddMarker(exui.MarkerBodyRigid(bodyNumber=bn,
-                                          localPosition=[1,0,0]))
-    if M:
+                          localHT=exu.HT(translation=[e_size/2,0,0])))
+    if any(M):
         mbs.AddLoad(exui.LoadTorqueVector(markerNumber=mBody,
                                 loadVector=M))
-    if F:
+    if any(F):
         mbs.AddLoad(exui.LoadForceVector(markerNumber=mBody,
                                      loadVector=F))
     ss=exu.SimulationSettings()
@@ -112,6 +116,8 @@ def static_clamped(profile:cc.Profile
 """
 r_p=cc.RhsProfile(0.2,0.1,0.008)
 r_t_a=static_clamped(r_p,L = 2,n_elements = 4,M=(21.2,0,0))
+r_t_a.SolutionViewer()
 u_p=cc.UProfile(0.1,0.05,0.004)
-u_t_a=static_clamped(r_p,L = 2,n_elements = 4,M=(21.2,0,0))
+u_t_a=static_clamped(u_p,L = 2,n_elements = 4,M=(21.2,0,0))
+u_t_a.SolutionViewer()
 """

@@ -305,6 +305,16 @@ class Profile:
         section.inertia = rho*sp['inertia']
         return section
 
+    def get_exu_sectionGeometry(self
+                                ) -> exu.exudynCPP.BeamSectionGeometry:
+        geo=exu.BeamSectionGeometry()
+        fb = self.uc.basis.boundary()
+        ids = fb.get_dofs().flatten()
+        # Boundary point coordinates, shape (N, 2)
+        points = fb.doflocs[:, ids].T
+        geo.polygonalPoints=points
+        return geo
+
     def report(self):
         report_sp(self.uc)
 
