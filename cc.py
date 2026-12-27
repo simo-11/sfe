@@ -312,7 +312,7 @@ class Profile:
         ids = fb.get_dofs().flatten()
         # Boundary point coordinates, shape (N, 2)
         points = fb.doflocs[:, ids].T
-        geo.polygonalPoints=points
+        geo.polygonalPoints=points.tolist()
         return geo
 
     def report(self):

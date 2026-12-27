@@ -27,6 +27,10 @@ def static_clamped(profile:cc.Profile
     if nodes_in_element not in (2, 3):
         raise ValueError("nodes_in_element must be 2 or 3 but was"
                          f" {nodes_in_element}")
+    sc=exu.SystemContainer()
+    mbs=sc.AddSystem()
+    section = profile.get_exu_section(mbs)
+    sectionGeometry = profile.get_exu_sectionGeometry()
     if not isinstance(beam_type, cc.BeamType):
         beam_type = cc.BeamType(beam_type)
     match beam_type:
@@ -34,14 +38,16 @@ def static_clamped(profile:cc.Profile
             node_type=exui.NodePointSlope23
             element_type=exui.ObjectANCFBeam
             rc_base=(0,0, 0,1,0, 0,0,1)
+            visualization=exui.VObjectANCFBeam(
+                sectionGeometry=sectionGeometry
+                )
         case 2|cc.BeamType.GE:
             node_type=exui.NodeRigidBodyEP
             element_type=exui.ObjectBeamGeometricallyExact
             rc_base=(0,0,1, 0,0,0)
-    sc=exu.SystemContainer()
-    mbs=sc.AddSystem()
-    section = profile.get_exu_section(mbs)
-    sectionGeometry = profile.get_exu_sectionGeometry()
+            visualization=exui.VObjectBeamGeometricallyExact(
+                sectionGeometry=sectionGeometry
+                )
     nGround = mbs.AddNode(exui.NodePointGround(referenceCoordinates=[0,0,0]))
     mGround = mbs.AddMarker(exui.MarkerNodeCoordinate
                             (nodeNumber=nGround, coordinate=0))
@@ -78,7 +84,7 @@ def static_clamped(profile:cc.Profile
         bn=mbs.AddObject(element_type(nodeNumbers=node_numbers,
                                      length=L/n_elements,
                                      sectionData=section,
-                                     sectionGeometry=sectionGeometry))
+                                     visualization=visualization))
         n0 = n1
     mBody = mbs.AddMarker(exui.MarkerBodyRigid(bodyNumber=bn,
                           localHT=exu.HT(translation=[e_size/2,0,0])))
