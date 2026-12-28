@@ -66,7 +66,7 @@ Dependencies can be installed using pip
  * taichi-forge - taichi version which support current components https://pypi.org/project/taichi-forge/
    * does not work so taichi postponed
 
-Typical command needed after update of python is (uv in front if it is used)
+Typical command needed after update of python is (uv in front if it is used), for update of modules add --upgrade after install
 ```
 uv pip install ruff spyder-kernels==3.1.* scikit-fem[all] pyvistaqt pyside6 gmsh vedo tqdm pyamg exudyn netgen-mesher
 ```
