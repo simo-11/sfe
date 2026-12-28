@@ -53,6 +53,7 @@ Dependencies can be installed using pip
    ```
    git clone --depth 1 --branch master --single-branch https://github.com/jgerstmayr/EXUDYN.git
    ```
+   * netgen-mesher is needed by exudyn.geometry (as eg)
  * tqdm - is a Python library that provides a fast, extensible progress bar for loops and other iterable objects
  * pyfltk - fltk python bindings
    * not currently used, gmsh.fltk can be used although it blocks spyder console 
@@ -67,7 +68,7 @@ Dependencies can be installed using pip
 
 Typical command needed after update of python is (uv in front if it is used)
 ```
-uv pip install ruff spyder-kernels==3.1.* scikit-fem[all] pyvistaqt pyside6 gmsh vedo tqdm pyamg exudyn
+uv pip install ruff spyder-kernels==3.1.* scikit-fem[all] pyvistaqt pyside6 gmsh vedo tqdm pyamg exudyn netgen-mesher
 ```
 
 
