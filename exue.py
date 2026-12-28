@@ -126,4 +126,6 @@ r_t_a.SolutionViewer()
 u_p=cc.UProfile(0.1,0.05,0.004)
 u_t_a=static_clamped(u_p,L = 2,n_elements = 4,M=(21.2,0,0))
 u_t_a.SolutionViewer()
+u_bz_a=static_clamped(u_p,L = 2,n_elements = 4,M=(0,0,0),F=(0,10e3,0))
+u_bz_a.SolutionViewer()
 """

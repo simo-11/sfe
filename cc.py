@@ -311,7 +311,7 @@ class Profile:
         fb = self.uc.basis.boundary()
         ids = fb.get_dofs().flatten()
         # Boundary point coordinates, shape (N, 2)
-        points = fb.doflocs[:, ids].T
+        points = fb.doflocs[:, ids].T-self.uc.sp['sc']
         geo.polygonalPoints=points.tolist()
         return geo
 
