@@ -109,7 +109,11 @@ Running file imports needed modules and defines a few functions that are describ
 
 ## exue.py exudyn related code
 
- * test_static_torsion
+ * static_clamped
+   * used to getting familiar with EXUDYN terms and concepts  
+ * dynamic_clamped
+   * relative of EXUDYN\python\Examples\demos\flexBodyDemoPlasticCantilever.py
+   * target is to make simulation faster
 
 ## vtkQuadraticTriangle.py
 Test of smoothing by tessellation. For pyvista.tessellation i.e.
